@@ -1,10 +1,6 @@
 # Team tasks
 
-| # | Member | Module | Files |
-|---|--------|--------|-------|
-| 1 |  | Medicines | Medicine, MedicineService, MedicinePanel |
-| 2 |  | Sales and invoices | Invoice, InvoiceItem, SalesService, SalesPanel |
-| 3 |  | Customers | Person, Customer, CustomerService, CustomerPanel |
-| 4 |  | Suppliers and reports | Supplier, SupplierService, SupplierPanel, ReportsPanel |
-| 5 |  | Users and permissions | User, Admin, Pharmacist, Cashier, AuthService, LoginFrame |
-| 6 |  | Core and integration | FileManager, Validator, Main, MainFrame |
+Tasks are split into 'Rounds' each 'Round' being 2-3 days with 6 tasks per 'Round'.
+Each member takes one of the 6 tasks and finishes it in a branch named 'r(Round-number)-t(task-number)-branch'
+
+> Example: 'r1-t1-branch'
