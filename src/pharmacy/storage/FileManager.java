@@ -16,7 +16,7 @@ import java.util.List;
 public class FileManager {
 
   private static final String DATA_DIR = "data"; // Constant that points to  data directory
-  private static final String SEPARATOR = "|"
+  private static final String SEPARATOR = "|";
   private static final String SPLIT_REGEX = "\\|"; // the literal character of the SEPARATOR
 
   public List<String[]> read(String fileName) { //the read function returns an array of strings of the content of the file
@@ -62,7 +62,7 @@ public class FileManager {
           Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
         }
     } catch (IOException e) {
-      hrow new DataFileException("Could not save " + fileName, e);
+      throw new DataFileException("Could not save " + fileName, e);
     }
   }
 
