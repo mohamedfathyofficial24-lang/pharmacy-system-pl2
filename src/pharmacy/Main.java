@@ -6,9 +6,7 @@ import pharmacy.service.AuthService;
 
 public class Main {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            AuthService authService = new AuthService();
-            new LoginFrame(authService).setVisible(true);
+        //TO DO
         });
     }
 }
