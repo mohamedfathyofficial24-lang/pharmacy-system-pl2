@@ -1,32 +1,3 @@
-/*
-package pharmacy.service;
-import java.io.*;
-public class AuthService {
-    public boolean authenticate(String usernameEntry, String passwordEntry){
-        try (BufferedReader reader = new BufferedReader(new FileReader("users.txt"))) {
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-
-                String[] parts = line.split(",", 2);
-
-                String name = parts[0];
-                String password = parts[1];
-
-                if((name.equals(usernameEntry)) && (password.equals(passwordEntry))){
-                    return true;
-                }
-            }
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return false;
-    }
-}
-*/
-
 package pharmacy.service;
 
 import pharmacy.model.Admin;
