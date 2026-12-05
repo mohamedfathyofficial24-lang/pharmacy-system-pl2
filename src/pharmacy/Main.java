@@ -1,8 +1,12 @@
 package pharmacy;
 
+import javax.swing.*;
+import pharmacy.gui.LoginFrame;
+import pharmacy.service.AuthService;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Pharmacy System started");
-        // TODO: open LoginFrame
+        //TO DO
+        });
     }
 }

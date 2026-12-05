@@ -1,4 +1,3 @@
-
 package pharmacy.gui;
 
 import java.awt.BorderLayout;
@@ -32,7 +31,7 @@ public class MedicinePanel extends JPanel {
 
     // Table components
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new String[]{"ID", "Name", "Category", "Price", "Quantity", "Expiry Date"}, 0) {
+            new String[]{"ID", "Name", "Category", "Price", "Quantity", "Expiry"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false; // Make table cells non-editable
@@ -56,6 +55,11 @@ public class MedicinePanel extends JPanel {
     private final JButton clearButton = new JButton("Clear");
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    // Default constructor (compatible with MainFrame)
+    public MedicinePanel() {
+        this(new MedicineService());
+    }
 
     // Main constructor
     public MedicinePanel(MedicineService medicineService) {
@@ -99,7 +103,15 @@ public class MedicinePanel extends JPanel {
 
                 int modelRow = table.convertRowIndexToModel(row);
                 int qty = Integer.parseInt(tableModel.getValueAt(modelRow, 4).toString());
-                LocalDate expiry = LocalDate.parse(tableModel.getValueAt(modelRow, 5).toString(), DATE_FMT);
+                String expiryStr = tableModel.getValueAt(modelRow, 5).toString();
+                
+                if (expiryStr.isEmpty()) {
+                    c.setBackground(Color.WHITE);
+                    c.setForeground(Color.BLACK);
+                    return c;
+                }
+
+                LocalDate expiry = LocalDate.parse(expiryStr, DATE_FMT);
                 LocalDate today = LocalDate.now();
 
                 if (expiry.isBefore(today)) {
@@ -130,7 +142,7 @@ public class MedicinePanel extends JPanel {
         formPanel.setBorder(BorderFactory.createTitledBorder("Medicine Details"));
         formPanel.setPreferredSize(new Dimension(280, 230));
 
-        formPanel.add(new JLabel("ID / Code:"));
+        formPanel.add(new JLabel("ID:"));
         formPanel.add(codeField);
         formPanel.add(new JLabel("Name:"));
         formPanel.add(nameField);
@@ -140,7 +152,7 @@ public class MedicinePanel extends JPanel {
         formPanel.add(priceField);
         formPanel.add(new JLabel("Quantity:"));
         formPanel.add(quantityField);
-        formPanel.add(new JLabel("Expiry Date (yyyy-MM-dd):"));
+        formPanel.add(new JLabel("Expiry (yyyy-MM-dd):"));
         formPanel.add(expiryField);
 
         JPanel rightWrapper = new JPanel(new BorderLayout());
@@ -283,7 +295,7 @@ public class MedicinePanel extends JPanel {
         med.setCategory(category);
         med.setPrice(price);
         med.setQuantity(quantity);
-        med.setExpiry(expiryDate);
+        med.setExpiryDate(expiryDate);
         return med;
     }
 
@@ -298,7 +310,7 @@ public class MedicinePanel extends JPanel {
         medicineTable.clearSelection();
     }
 
-    public void refresh() {
+    public final void refresh() {
         tableModel.setRowCount(0);
         List<Medicine> medicines = medicineService.list();
         for (Medicine m : medicines) {
@@ -308,7 +320,7 @@ public class MedicinePanel extends JPanel {
                 m.getCategory(),
                 m.getPrice(),
                 m.getQuantity(),
-                m.getExpiry().format(DATE_FMT)
+                m.getExpiryDate() != null ? m.getExpiryDate().format(DATE_FMT) : ""
             });
         }
     }
