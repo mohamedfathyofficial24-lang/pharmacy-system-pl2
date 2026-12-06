@@ -1,10 +1,13 @@
 package pharmacy;
 
+// MERGE NOTE: kept our version. The main version had "//TO DO" and an extra "});" (did not compile).
+
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import pharmacy.gui.LoginFrame;
 import pharmacy.service.AuthService;
+
 public class Main {
     public static void main(String[] args) {
         try {
@@ -22,6 +25,5 @@ public class Main {
                 loginFrame.setVisible(true);
             }
         });
-        
     }
 }

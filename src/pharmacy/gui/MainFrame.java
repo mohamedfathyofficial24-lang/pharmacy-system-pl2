@@ -1,5 +1,10 @@
 package pharmacy.gui;
 
+// MERGE NOTE: kept our version (header + logout + tabs).
+//  - Turned on the TODO(auth) lines because AuthService is ready now (came from main):
+//    getCurrentUser(), hasPermission(...) and logout().
+//  - Each tab only shows if the logged-in user has the permission for it.
+
 import javax.swing.*;
 
 import pharmacy.model.User;
@@ -25,8 +30,7 @@ public class MainFrame extends JFrame {
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
 
-        // TODO(auth): User currentUser = authService.getCurrentUser();
-        User currentUser = null;
+        User currentUser = authService.getCurrentUser();
         String name = currentUser != null ? currentUser.getName() : "";
         String role = currentUser != null ? currentUser.getRole() : "";
 
@@ -38,29 +42,24 @@ public class MainFrame extends JFrame {
 
         add(headerPanel, BorderLayout.NORTH);
 
+        // Tabs (each one depends on the user's permissions)
         JTabbedPane tabbedPane = new JTabbedPane();
-        // TODO(auth): if (authService.hasPermission(User.MANAGE_USERS)) {
-        if (true) {
+        if (authService.hasPermission(User.MANAGE_USERS)) {
             tabbedPane.addTab("Users", new UserPanel(authService));
         }
-        // TODO(auth): if (authService.hasPermission(User.MANAGE_MEDICINES)) {
-        if (true) {
+        if (authService.hasPermission(User.MANAGE_MEDICINES)) {
             tabbedPane.addTab("Medicines", new MedicinePanel(authService));
         }
-        // TODO(auth): if (authService.hasPermission(User.MANAGE_SUPPLIERS)) {
-        if (true) {
+        if (authService.hasPermission(User.MANAGE_SUPPLIERS)) {
             tabbedPane.addTab("Suppliers", new SupplierPanel(authService));
         }
-        // TODO(auth): if (authService.hasPermission(User.MAKE_SALE)) {
-        if (true) {
+        if (authService.hasPermission(User.MAKE_SALE)) {
             tabbedPane.addTab("Sales", new SalesPanel(authService));
         }
-        // TODO(auth): if (authService.hasPermission(User.MANAGE_INVENTORY)) {
-        if (true) {
+        if (authService.hasPermission(User.MANAGE_INVENTORY)) {
             tabbedPane.addTab("Inventory", new InventoryPanel(authService));
         }
-        // TODO(auth): if (authService.hasPermission(User.VIEW_REPORTS)) {
-        if (true) {
+        if (authService.hasPermission(User.VIEW_REPORTS)) {
             tabbedPane.addTab("Reports", new ReportsPanel(authService));
         }
 
@@ -74,7 +73,7 @@ public class MainFrame extends JFrame {
     }
 
     private void handleLogout() {
-        // TODO(auth): authService.logout();
+        authService.logout();
         LoginFrame loginFrame = new LoginFrame(authService);
         loginFrame.setVisible(true);
         dispose();

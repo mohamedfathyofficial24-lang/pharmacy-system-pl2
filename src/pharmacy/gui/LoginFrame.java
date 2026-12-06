@@ -1,4 +1,9 @@
 package pharmacy.gui;
+
+// MERGE NOTE: kept our version (screen written by code, no GUI designer).
+//  - Turned on the real login: now we call authService.login(...) instead of "if (true)".
+//  - Deleted LoginFrame.form (it belonged to the GUI-designer version from main).
+
 import javax.swing.*;
 
 import pharmacy.model.User;
@@ -57,13 +62,12 @@ public class LoginFrame extends JFrame {
         String username = usernameField.getText().trim();
         String password = new String(passwordField.getPassword());
 
-        // TODO(auth): User loggedInUser = authService.login(username, password);
-        User loggedInUser = null;
+        // Ask AuthService to check the username and password
+        User loggedInUser = authService.login(username, password);
 
         passwordField.setText("");
 
-        // TODO(auth): if (loggedInUser != null) {
-        if (true) {
+        if (loggedInUser != null) {
             errorLabel.setText("");
             MainFrame mainFrame = new MainFrame(authService);
             mainFrame.setVisible(true);
