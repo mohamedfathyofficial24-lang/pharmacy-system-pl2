@@ -171,7 +171,7 @@ public class SalesService {
     private void saveAllMedicines(List<Medicine> medicines) {
         List<String[]> rows = new ArrayList<>();
         for (Medicine m : medicines) {
-            rows.add(new String[]{m.toRow()});
+            rows.add(new String[]{m.toRow()}); // changed
         }
         fileManager.write(MEDICINES_FILE, rows);
     }
