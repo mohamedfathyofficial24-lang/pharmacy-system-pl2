@@ -105,39 +105,25 @@ public class Medicine {
                 expiryDate;
     }
 
-    public static Medicine fromRow(String row){
-        // validate row is not blank
-        if (row == null || row.isBlank()) {
-            throw new IllegalArgumentException("Row cannot be null or blank");
+    public static Medicine fromRow(String[] row) {
+        // validate row exists and is complete
+        // (FileManager already split the line, so no split() is needed here)
+        if (row == null) {
+            throw new IllegalArgumentException("Row cannot be null");
+        }
+        if (row.length != 6) {
+            throw new IllegalArgumentException("Expected 6 fields, got " + row.length);
         }
 
-        // split the row into parts, each part starts when "|" is encountered
-        // limit -1 allows for trailing empty fields
-        String[] parts = row.split("\\|", -1);
+    /*  parsing is needed to convert values to their respective types
+        string parts don't need type-casting/parsing */
+        String code = row[0].trim();
+        String name = row[1].trim();
+        double price = Double.parseDouble(row[2].trim());
+        String category = row[3].trim();
+        int quantity = Integer.parseInt(row[4].trim());
+        LocalDate expiryDate = LocalDate.parse(row[5].trim());
 
-        // validate row is complete
-        if (parts.length != 6) {
-            throw new IllegalArgumentException("Expected 6 fields, got " + parts.length);
-        }
-
-        /*  parsing is needed to convert values to their respective types
-            string parts don't need type-casting/parsing */
-        String code = parts[0].trim();
-        String name = parts[1].trim();
-        double price = Double.parseDouble(parts[2].trim());
-        String category = parts[3].trim();
-        int quantity = Integer.parseInt(parts[4].trim());
-        LocalDate expiryDate = LocalDate.parse(parts[5].trim());
-
-        // create an instance of Medicine from row
-        Medicine medicine = new Medicine();
-        medicine.setCode(code);
-        medicine.setName(name);
-        medicine.setPrice(price);
-        medicine.setCategory(category);
-        medicine.setQuantity(quantity);
-        medicine.setExpiryDate(expiryDate);
-
-        return medicine;
+        return new Medicine(code, name, price, category, quantity, expiryDate);
     }
 }
