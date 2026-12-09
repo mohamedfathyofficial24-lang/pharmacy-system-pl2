@@ -96,15 +96,13 @@ public class Medicine {
         return quantity < threshold;
     }
 
-    public String[] toRow() {
-        return new String[]{
-                code,
-                name,
-                String.valueOf(price),
-                category,
-                String.valueOf(quantity),
-                expiryDate.toString()
-        };
+    public String toRow() {
+        return code + "|" +
+                name + "|" +
+                price + "|" +
+                category + "|" +
+                quantity + "|" +
+                expiryDate;
     }
 
     public static Medicine fromRow(String[] row) {
