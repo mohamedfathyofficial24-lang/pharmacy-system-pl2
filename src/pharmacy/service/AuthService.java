@@ -1,5 +1,7 @@
 package pharmacy.service;
 
+// MERGE NOTE: took the version from main as-is (our branch only had "// TODO").
+
 import pharmacy.model.Admin;
 import pharmacy.model.Pharmacist;
 import pharmacy.model.User;

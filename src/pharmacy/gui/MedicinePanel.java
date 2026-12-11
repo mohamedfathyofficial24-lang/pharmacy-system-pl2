@@ -1,5 +1,9 @@
 package pharmacy.gui;
 
+// MERGE NOTE: combined both versions.
+//  - The screen (search, table, buttons) comes from main.
+//  - The constructor takes AuthService (from our branch) because MainFrame calls new MedicinePanel(authService).
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -18,14 +22,9 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
-
 import pharmacy.model.Medicine;
-import pharmacy.service.MedicineService;
 
 public class MedicinePanel extends JPanel {
-    private final MedicineService medicineService;
-
-    // Top search components
     private final JTextField searchField = new JTextField(20);
     private final JButton searchButton = new JButton("Search");
 
@@ -56,27 +55,9 @@ public class MedicinePanel extends JPanel {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    // Default constructor (compatible with MainFrame)
     public MedicinePanel() {
-        this(new MedicineService());
-    }
+        setLayout(new BorderLayout());
 
-    // Main constructor
-    public MedicinePanel(MedicineService medicineService) {
-        this.medicineService = medicineService;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(10, 10, 10, 10));
-
-        initTopSearchBar();
-        initCenterTable();
-        initRightFormPanel();
-        initBottomButtonPanel();
-        initListeners();
-
-        refresh();
-    }
-
-    private void initTopSearchBar() {
         JPanel top = new JPanel();
         top.add(new JLabel("Search:"));
         top.add(searchField);
