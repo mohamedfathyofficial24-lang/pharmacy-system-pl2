@@ -5,6 +5,7 @@ import pharmacy.storage.FileManager;
 import java.util.List;
 import java.util.ArrayList;
 import pharmacy.model.Medicine;
+import pharmacy.service.MedicineService;
 
 public class SupplierService {
     private static final String SUPPLIERS_FILE = "suppliers.txt";
@@ -42,7 +43,7 @@ public class SupplierService {
         }
     }
 
-    public SupplierService(){
+    public SupplierService(AuthService authService){
         load();
     }
 
@@ -94,14 +95,23 @@ public class SupplierService {
         else if (m == null) {
             throw new IllegalArgumentException("Medicine " + code + " does not exist.");
         }
+        else if (s.getMedicineCodes().contains(m.getCode())) {
+            throw new IllegalArgumentException("Supplier " + supplierId + " already supplies " + m.getCode());
+        }
         else {
-            s.addMedicine(code);
+            s.addMedicine(m.getCode());
             save();
         }
     }
 
-
-
+    public void removeMedicine(int supplierId, String code) {
+        Supplier s = findById(supplierId);
+        if (s == null) {
+            throw new IllegalArgumentException("Supplier " + supplierId + " does not exist.");
+        }
+        s.removeMedicine(code);   // your existing Supplier method
+        save();
+    }
 
 
 

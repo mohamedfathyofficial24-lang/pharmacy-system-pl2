@@ -71,6 +71,12 @@ public class Medicine {
     }
 
     // ---- methods ----:
+
+    @Override
+    public String toString() {
+        return name + " (" + code + ") - " + price + " EGP";
+    }
+
     // returns true if medicine's expiry date's passed
     public boolean isExpired() {
         return expiryDate != null && LocalDate.now().isAfter(expiryDate);

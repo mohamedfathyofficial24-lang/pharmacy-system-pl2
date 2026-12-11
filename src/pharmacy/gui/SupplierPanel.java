@@ -1,7 +1,9 @@
 package pharmacy.gui;
 
 import pharmacy.model.Medicine;
+import pharmacy.service.AuthService;
 import pharmacy.service.SupplierService;
+import pharmacy.service.MedicineService;
 import pharmacy.model.Supplier;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -11,7 +13,9 @@ import java.util.List;
 
 public class SupplierPanel extends JPanel {
     // =========== SERVICES SIDE ==============
-    SupplierService supplierService = new SupplierService();
+    AuthService authService;
+    SupplierService supplierService;
+    MedicineService medicineService;
 
     // =========== LEFT SIDE ==============
     JLabel leftLabel = new JLabel("LEFT: Suppliers");
@@ -40,6 +44,19 @@ public class SupplierPanel extends JPanel {
     // =========== RIGHT SIDE ==============
     JLabel rightLabel = new JLabel("RIGHT: Supplier's Medicine");
 
+    JLabel suppliedByLabel = new JLabel("Medicines supplied by: (select a supplier)");
+
+    DefaultListModel<Medicine> medicineListModel = new DefaultListModel<>();
+    JList<Medicine> medicineList = new JList<>(medicineListModel);
+
+    JLabel supplierIdLabel = new JLabel("Supplier ID: ");
+
+    JComboBox<Medicine> medicineNameComboBox = new JComboBox<>();
+
+    JTextField supplierIdTextField = new JTextField(20);
+    JLabel medicineNameLabel = new JLabel("Medicine Name: ");
+
+
 
     // =========== METHODS ==============
 
@@ -49,7 +66,7 @@ public class SupplierPanel extends JPanel {
         phoneTextField.setText("");
     }
 
-    private void refreshSupplierTable() { // To rerender table after CRUD operations, or an empty search.
+    private void renderSupplierTable() { // To rerender table after CRUD operations, or an empty search.
         supplierModel.setRowCount(0); // Clear existing rows
 
         for (Supplier s : supplierService.getAll()) {
@@ -62,7 +79,7 @@ public class SupplierPanel extends JPanel {
         }
     }
 
-    private void refreshSupplierTable(List<Supplier> suppliersList) { // Helper function for search function.
+    private void renderSupplierTable(List<Supplier> suppliersList) { // Helper function for search function.
         supplierModel.setRowCount(0); // Clear existing rows
 
         for (Supplier s : suppliersList) {
@@ -84,6 +101,12 @@ public class SupplierPanel extends JPanel {
                 clearSupplierForm();
                 return;
             }
+
+            int id = (int) supplierModel.getValueAt(row, 0);
+            Supplier s = supplierService.findById(id);
+            renderMedicineList(s);
+            supplierIdTextField.setText(String.valueOf(id));
+
             nameTextField.setText(
                     supplierModel.getValueAt(row, 1).toString()
             );
@@ -107,19 +130,44 @@ public class SupplierPanel extends JPanel {
             }
         }
         if (filteredSuppliers.isEmpty()){
-            refreshSupplierTable();
+            renderSupplierTable();
         }
         else {
-            refreshSupplierTable(filteredSuppliers);
+            renderSupplierTable(filteredSuppliers);
         }
 
     }
 
+    void renderMedicineList(Supplier s){
+        medicineListModel.clear();
+        List<String> medicinesCodes = s.getMedicineCodes();
+        for (String medicineCode: medicinesCodes){
+            Medicine medicine = medicineService.findByCode(medicineCode);
+            if (medicine != null) {
+                medicineListModel.addElement(medicine);
+            }
+        }
+    }
+
+    void renderMedicineComboBox() {
+        medicineNameComboBox.removeAllItems();
+        for (Medicine medicine : medicineService.list()) {
+            medicineNameComboBox.addItem(medicine);
+        }
+    }
+    
+    
+
 
     // =========== CONSTRUCTOR ==============
-    public SupplierPanel() {
+    public SupplierPanel(AuthService authService) {
+        this.authService = authService;
+        this.supplierService = new SupplierService(authService);
+        this.medicineService = new MedicineService();
+
         fillFormSelectedSupplier();
-        refreshSupplierTable();
+        renderSupplierTable();
+        renderMedicineComboBox();
 
         // --- the two halves ---
         JPanel leftPanel = new JPanel(new BorderLayout());
@@ -204,7 +252,7 @@ public class SupplierPanel extends JPanel {
                     companyTextField.getText(),
                     phoneTextField.getText()
             );
-            refreshSupplierTable();
+            renderSupplierTable();
             clearSupplierForm();
         });
 
@@ -223,7 +271,7 @@ public class SupplierPanel extends JPanel {
                     companyTextField.getText(),
                     phoneTextField.getText()
             );
-            refreshSupplierTable();
+            renderSupplierTable();
             clearSupplierForm();
         });
 
@@ -237,7 +285,7 @@ public class SupplierPanel extends JPanel {
             }
             int id = (int)supplierModel.getValueAt(row, 0);
             supplierService.deleteSupplier(id);
-            refreshSupplierTable();
+            renderSupplierTable();
         });
 
         // CLEAR SUPPLIER FORM
@@ -260,10 +308,6 @@ public class SupplierPanel extends JPanel {
         rightCenter.setLayout(new BorderLayout(0, 8));
         rightCenter.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JLabel suppliedByLabel = new JLabel("Medicines supplied by: (select a supplier)");
-
-        DefaultListModel<Medicine> medicineListModel = new DefaultListModel<>();
-        JList<Medicine> medicineList = new JList<>(medicineListModel);
 
         rightCenter.add(suppliedByLabel, BorderLayout.NORTH);
         rightCenter.add(new JScrollPane(medicineList), BorderLayout.CENTER);
@@ -273,40 +317,65 @@ public class SupplierPanel extends JPanel {
         rightBottom.setLayout(new BorderLayout(0, 8));
         rightBottom.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JComboBox<Medicine> medicineCombo = new JComboBox<>();
         //===============================
-        JLabel supplierIdLabel = new JLabel("Supplier ID: ");
-        JLabel medicineNameLabel = new JLabel("Medicine Name: ");
-        JLabel medicineCodeLabel = new JLabel("Medicine Code: ");
 
-
-        JTextField supplierIdTextField = new JTextField(20);
-        JTextField medicineNameTextField = new JTextField(20);
-        JTextField medicineCodeTextField = new JTextField(20);
-
-        JPanel medicineInfo = new JPanel(new GridLayout(3, 2, 8, 4)); // rows, columns, gaps
+        JPanel medicineInfo = new JPanel(new GridLayout(2, 2, 8, 4)); // rows, columns, gaps
 
         medicineInfo.add(supplierIdLabel);
         medicineInfo.add(supplierIdTextField);
         medicineInfo.add(medicineNameLabel);
-        medicineInfo.add(medicineNameTextField);
-        medicineInfo.add(medicineCodeLabel);
-        medicineInfo.add(medicineCodeTextField);
+        medicineInfo.add(medicineNameComboBox);
         //===============================
         JButton addMedicineButton = new JButton("Add");
         JButton removeMedicineButton = new JButton("Remove");
+
+        addMedicineButton.addActionListener(e -> {
+            if (supplierIdTextField.getText().isBlank()) {
+                JOptionPane.showMessageDialog(this, "Select a supplier first.");
+                return;
+            }
+            Medicine medicineToAdd = (Medicine) medicineNameComboBox.getSelectedItem();
+            Supplier s = supplierService.findById(Integer.parseInt(supplierIdTextField.getText()));
+            try {
+                if (medicineToAdd == null || s == null) return;
+                supplierService.assignMedicine(s.getId(), medicineToAdd.getCode());
+                renderMedicineList(s);
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        });
+
+        removeMedicineButton.addActionListener(e -> {
+            if (supplierIdTextField.getText().isBlank()){
+                JOptionPane.showMessageDialog(this, "Select a Supplier First.");
+                return;
+            }
+            Medicine selectedMedicine = medicineList.getSelectedValue();
+            Supplier s = supplierService.findById(Integer.parseInt(supplierIdTextField.getText()));
+
+            if (selectedMedicine == null){
+                JOptionPane.showMessageDialog(this ,"Please select a medicine first.");
+                return;
+            }
+            try {
+                supplierService.removeMedicine(s.getId(), selectedMedicine.getCode());
+                renderMedicineList(s);
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        });
 
         JPanel medicineButtons = new JPanel(new GridLayout(1, 2, 8, 4));
         medicineButtons.add(addMedicineButton);
         medicineButtons.add(removeMedicineButton);
 
-        rightBottom.add(medicineCombo, BorderLayout.NORTH);
         rightBottom.add(medicineInfo, BorderLayout.CENTER);
         rightBottom.add(medicineButtons, BorderLayout.SOUTH);
 
 
 
         // --- temporary colors ---
+        /*
         leftTop.setBackground(Color.CYAN);
         leftLabelPanel.setBackground(Color.CYAN);
         searchRow.setBackground(Color.RED);
@@ -315,13 +384,14 @@ public class SupplierPanel extends JPanel {
         rightTop.setBackground(Color.MAGENTA);
         rightCenter.setBackground(Color.ORANGE);
         rightBottom.setBackground(Color.YELLOW);
+        */
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("SupplierPanel");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.add(new SupplierPanel());
+            frame.add(new SupplierPanel(new AuthService()));
             frame.setSize(1000, 600);
             frame.setLocationRelativeTo(null);
             frame.setResizable(false);
