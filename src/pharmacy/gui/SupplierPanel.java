@@ -49,16 +49,23 @@ public class SupplierPanel extends JPanel {
     DefaultListModel<Medicine> medicineListModel = new DefaultListModel<>();
     JList<Medicine> medicineList = new JList<>(medicineListModel);
 
-    JLabel supplierIdLabel = new JLabel("Supplier ID: ");
-
     JComboBox<Medicine> medicineNameComboBox = new JComboBox<>();
 
-    JTextField supplierIdTextField = new JTextField(20);
-    JLabel medicineNameLabel = new JLabel("Medicine Name: ");
+    JLabel medicineNameLabel = new JLabel("Medicine: ");
 
+    JButton addMedicineButton = new JButton("Add");
+    JButton removeMedicineButton = new JButton("Remove");
 
 
     // =========== METHODS ==============
+
+    private Supplier getSelectedSupplier() {
+        int row = supplierTable.getSelectedRow();
+        if (row == -1) return null;
+
+        int id = (int) supplierModel.getValueAt(row, 0);
+        return supplierService.findById(id);
+    }
 
     private void clearSupplierForm() {
         nameTextField.setText("");
@@ -102,10 +109,8 @@ public class SupplierPanel extends JPanel {
                 return;
             }
 
-            int id = (int) supplierModel.getValueAt(row, 0);
-            Supplier s = supplierService.findById(id);
+            Supplier s = getSelectedSupplier();
             renderMedicineList(s);
-            supplierIdTextField.setText(String.valueOf(id));
 
             nameTextField.setText(
                     supplierModel.getValueAt(row, 1).toString()
@@ -155,8 +160,8 @@ public class SupplierPanel extends JPanel {
             medicineNameComboBox.addItem(medicine);
         }
     }
-    
-    
+
+
 
 
     // =========== CONSTRUCTOR ==============
@@ -258,15 +263,14 @@ public class SupplierPanel extends JPanel {
 
         // UPDATE SUPPLIER
         updateButton.addActionListener(e -> {
-            int row = supplierTable.getSelectedRow();
-            if (row == -1) {
+            Supplier s = getSelectedSupplier();
+            if (s == null) {
                 JOptionPane.showMessageDialog(this, "Select a supplier first.");
                 return;
             }
-            int id = (int)supplierModel.getValueAt(row, 0);
 
             supplierService.updateSupplier(
-                    id,
+                    s.getId(),
                     nameTextField.getText(),
                     companyTextField.getText(),
                     phoneTextField.getText()
@@ -278,13 +282,12 @@ public class SupplierPanel extends JPanel {
         // DELETE SUPPLIER
 
         deleteButton.addActionListener(e -> {
-            int row = supplierTable.getSelectedRow();
-            if (row == -1) {
+            Supplier s = getSelectedSupplier();
+            if (s == null) {
                 JOptionPane.showMessageDialog(this, "Select a supplier first.");
                 return;
             }
-            int id = (int)supplierModel.getValueAt(row, 0);
-            supplierService.deleteSupplier(id);
+            supplierService.deleteSupplier(s.getId());
             renderSupplierTable();
         });
 
@@ -319,25 +322,21 @@ public class SupplierPanel extends JPanel {
 
         //===============================
 
-        JPanel medicineInfo = new JPanel(new GridLayout(2, 2, 8, 4)); // rows, columns, gaps
+        JPanel medicineInfo = new JPanel(new GridLayout(1, 2, 8, 4));
 
-        medicineInfo.add(supplierIdLabel);
-        medicineInfo.add(supplierIdTextField);
         medicineInfo.add(medicineNameLabel);
         medicineInfo.add(medicineNameComboBox);
         //===============================
-        JButton addMedicineButton = new JButton("Add");
-        JButton removeMedicineButton = new JButton("Remove");
 
         addMedicineButton.addActionListener(e -> {
-            if (supplierIdTextField.getText().isBlank()) {
+            Supplier s = getSelectedSupplier();
+            if (s == null) {
                 JOptionPane.showMessageDialog(this, "Select a supplier first.");
                 return;
             }
             Medicine medicineToAdd = (Medicine) medicineNameComboBox.getSelectedItem();
-            Supplier s = supplierService.findById(Integer.parseInt(supplierIdTextField.getText()));
             try {
-                if (medicineToAdd == null || s == null) return;
+                if (medicineToAdd == null) return;
                 supplierService.assignMedicine(s.getId(), medicineToAdd.getCode());
                 renderMedicineList(s);
             } catch (IllegalArgumentException ex) {
@@ -346,12 +345,12 @@ public class SupplierPanel extends JPanel {
         });
 
         removeMedicineButton.addActionListener(e -> {
-            if (supplierIdTextField.getText().isBlank()){
+            Supplier s = getSelectedSupplier();
+            if (s == null) {
                 JOptionPane.showMessageDialog(this, "Select a Supplier First.");
                 return;
             }
             Medicine selectedMedicine = medicineList.getSelectedValue();
-            Supplier s = supplierService.findById(Integer.parseInt(supplierIdTextField.getText()));
 
             if (selectedMedicine == null){
                 JOptionPane.showMessageDialog(this ,"Please select a medicine first.");
