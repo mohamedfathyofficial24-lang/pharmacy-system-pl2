@@ -4,6 +4,10 @@ import java.awt.BorderLayout;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
+import java.awt.BorderLayout;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
 public class MedicinePanel extends JPanel {
     private final JTextField searchField = new JTextField(20);
     private final JButton searchButton = new JButton("Search");
