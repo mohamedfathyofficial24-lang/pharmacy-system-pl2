@@ -14,15 +14,15 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.regex.Pattern;
-
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import pharmacy.model.Medicine;
+import pharmacy.service.AuthService;
+import pharmacy.service.MedicineService;
 
 public class MedicinePanel extends JPanel {
     private final JTextField searchField = new JTextField(20);
@@ -54,15 +54,24 @@ public class MedicinePanel extends JPanel {
     private final JButton clearButton = new JButton("Clear");
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private final MedicineService medicineService = new MedicineService();
 
-    public MedicinePanel() {
-        setLayout(new BorderLayout());
+    public MedicinePanel(AuthService authService) {
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JPanel top = new JPanel();
         top.add(new JLabel("Search:"));
         top.add(searchField);
         top.add(searchButton);
         add(top, BorderLayout.NORTH);
+
+        initCenterTable();
+        initRightFormPanel();
+        initBottomButtonPanel();
+        initListeners();
+
+        refresh();
     }
 
     private void initCenterTable() {
@@ -305,4 +314,15 @@ public class MedicinePanel extends JPanel {
             });
         }
     }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Medicine Management");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(950, 550);
+            frame.setLocationRelativeTo(null);
+            frame.add(new MedicinePanel(new AuthService()));
+            frame.setVisible(true);
+        });
+    }
 }
+
