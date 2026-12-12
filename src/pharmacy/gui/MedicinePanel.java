@@ -9,6 +9,10 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import pharmacy.service.AuthService;
 
+import java.awt.BorderLayout;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
 public class MedicinePanel extends JPanel {
     private final AuthService authService;
 
