@@ -20,7 +20,7 @@ public class SupplierPanel extends JPanel {
     // =========== LEFT SIDE ==============
     JLabel leftLabel = new JLabel("LEFT: Suppliers");
     JLabel searchLabel = new JLabel("Search: ");
-    JTextField searchField = new JTextField(32);
+    JTextField searchField = new JTextField(25);
     JButton searchButton = new JButton("Search");
 
     DefaultTableModel supplierModel = new DefaultTableModel(
