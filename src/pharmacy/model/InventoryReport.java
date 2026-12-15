@@ -12,7 +12,7 @@ public class InventoryReport {
     public static final String STATUS_EXPIRED = "Expired";
     public static final String STATUS_NEAR_EXPIRY = "Near expiry";
     public static final String STATUS_LOW_STOCK = "Low stock";
-    public static final String STATUS_OK = "OK"
+    public static final String STATUS_OK = "OK";
 
     // one Row of the Report
     public static class Row {
