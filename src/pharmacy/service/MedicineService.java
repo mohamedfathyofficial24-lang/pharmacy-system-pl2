@@ -76,6 +76,10 @@ public class MedicineService {
         return copy;
     }
 
+    public void reload() {
+        loadFromFile();
+    }
+
     // ---------------- findByCode ----------------
     // Returns the medicine, or null if not found
     public Medicine findByCode(String code) {

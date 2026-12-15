@@ -6,6 +6,8 @@ import pharmacy.service.SupplierService;
 import pharmacy.service.MedicineService;
 import pharmacy.model.Supplier;
 import javax.swing.*;
+import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.PopupMenuListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
@@ -155,6 +157,7 @@ public class SupplierPanel extends JPanel {
     }
 
     void renderMedicineComboBox() {
+        medicineService.reload();
         medicineNameComboBox.removeAllItems();
         for (Medicine medicine : medicineService.list()) {
             medicineNameComboBox.addItem(medicine);
@@ -173,6 +176,18 @@ public class SupplierPanel extends JPanel {
         fillFormSelectedSupplier();
         renderSupplierTable();
         renderMedicineComboBox();
+        medicineNameComboBox.addPopupMenuListener(new PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
+                renderMedicineComboBox();
+            }
+
+            @Override
+            public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {}
+
+            @Override
+            public void popupMenuCanceled(PopupMenuEvent e) {}
+        });
 
         // --- the two halves ---
         JPanel leftPanel = new JPanel(new BorderLayout());

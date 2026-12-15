@@ -88,6 +88,7 @@ public class SupplierService {
 
     public void assignMedicine(int supplierId, String code){
         Supplier s = findById(supplierId);
+        medicineService.reload();
         Medicine m = medicineService.findByCode(code);
         if (s == null) {
             throw new IllegalArgumentException("Supplier " + supplierId + " does not exist.");
