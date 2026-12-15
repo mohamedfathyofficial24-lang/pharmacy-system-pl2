@@ -1,25 +1,32 @@
 package pharmacy.gui;
 
 import java.awt.*;
+import java.io.File;
 import javax.swing.*;
 
-import pharmacy.service.AuthService;
-import pharmacy.service.InventoryService;
-import pharmacy.service.ReportService;
-import pharmacy.service.SalesService;
+import pharmacy.model.Medicine;
+import pharmacy.service.*;
 import pharmacy.storage.FileManager;
-import pharmacy.service.MedicineService;
 
 public class ReportsPanel extends JPanel {
-    private final AuthService authService;
+    private AuthService authService;
+    private final ReportService reportService;
     private final JTabbedPane jTabbedPane = new JTabbedPane();
 
     public ReportsPanel(AuthService authService) {
-        this(authService, new ReportService(authService, new SalesService(new FileManager()), new MedicineService(), new InventoryService()));
+        this.authService = authService;
+        FileManager fileManager = new FileManager();
+        SalesService salesService = new SalesService(fileManager);
+        MedicineService medicineService = new MedicineService();
+        SupplierService supplierService = new SupplierService(authService);
+        InventoryService inventoryService = new InventoryService(authService, medicineService, supplierService);
+        ReportService reportService = new ReportService(authService, salesService, medicineService, inventoryService);
+        this(authService, reportService);
     }
 
     public ReportsPanel(AuthService authService, ReportService reportService) {
         this.authService = authService;
+        this.reportService = reportService;
         setLayout(new BorderLayout());
         add(jTabbedPane, BorderLayout.CENTER);
 
