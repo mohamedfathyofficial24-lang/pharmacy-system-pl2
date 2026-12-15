@@ -43,7 +43,13 @@ public class Invoice {
     }
 
     public List<InvoiceItem> getItems() {
-        return new ArrayList<>(items);
+        // deep copy so callers cannot mutate the invoice's line items
+        List<InvoiceItem> copy = new ArrayList<>();
+        for (InvoiceItem item : items) {
+            copy.add(new InvoiceItem(item.getMedicineCode(), item.getMedicineName(),
+                    item.getUnitPrice(), item.getQuantity()));
+        }
+        return copy;
     }
 
     //Setters

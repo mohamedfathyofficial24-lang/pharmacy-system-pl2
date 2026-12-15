@@ -71,6 +71,9 @@ public class SalesService {
         if (code == null || code.isBlank()) {
             throw new IllegalArgumentException("Medicine code cannot be null or blank");
         }
+        if (invoice == null) {
+            throw new IllegalArgumentException("Invoice cannot be null");
+        }
 
         // check if the entered medicine code exists
         Medicine medicine = findIn(loadAllMedicines(), code);
@@ -125,11 +128,17 @@ public class SalesService {
         List<Medicine> medicines = loadAllMedicines();
         List<Medicine> original = loadAllMedicines();
 
-        // recheck the quantity of every item in the invoice doesn't exceed stock
+        // recheck quantity, expiry and stock of every item in the invoice
         for (InvoiceItem item : items) {
+            if (item == null || item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Item quantity must be greater than 0");
+            }
             Medicine medicine = findIn(medicines, item.getMedicineCode());
             if (medicine == null) {
                 throw new IllegalArgumentException(item.getMedicineName() + " is not found");
+            }
+            if (medicine.isExpired()) {
+                throw new IllegalArgumentException(medicine.getName() + " is expired");
             }
             if (item.getQuantity() > medicine.getQuantity()) {
                 throw new IllegalArgumentException("Not enough stock for " + medicine.getName());

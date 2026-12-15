@@ -58,6 +58,8 @@ public class MainFrame extends JFrame {
 
         MedicinePanel medicinePanel = null;
         SalesPanel salesPanel = null;
+        ReportsPanel reportsPanel = null;
+        SupplierPanel supplierPanel = null;
 
         JTabbedPane tabbedPane = new JTabbedPane();
         if (authService.hasPermission(User.MANAGE_USERS)) {
@@ -68,7 +70,8 @@ public class MainFrame extends JFrame {
             tabbedPane.addTab("Medicines", medicinePanel);
         }
         if (authService.hasPermission(User.MANAGE_SUPPLIERS)) {
-            tabbedPane.addTab("Suppliers", new SupplierPanel(authService, supplierService, medicineService));
+            supplierPanel = new SupplierPanel(authService, supplierService, medicineService);
+            tabbedPane.addTab("Suppliers", supplierPanel);
         }
         if (authService.hasPermission(User.MAKE_SALE)) {
             salesPanel = new SalesPanel(authService, salesService, medicineService);
@@ -86,8 +89,21 @@ public class MainFrame extends JFrame {
             tabbedPane.addTab("Inventory", inventoryPanel);
         }
         if (authService.hasPermission(User.VIEW_REPORTS)) {
-            tabbedPane.addTab("Reports", new ReportsPanel(authService, reportService));
+            reportsPanel = new ReportsPanel(authService, reportService);
+            tabbedPane.addTab("Reports", reportsPanel);
         }
+
+        final ReportsPanel reportsTab = reportsPanel;
+        final SupplierPanel suppliersTab = supplierPanel;
+        tabbedPane.addChangeListener(e -> {
+            java.awt.Component selected = tabbedPane.getSelectedComponent();
+            if (reportsTab != null && selected == reportsTab) {
+                reportsTab.refresh();
+            }
+            if (suppliersTab != null && selected == suppliersTab) {
+                suppliersTab.refresh();
+            }
+        });
 
         add(tabbedPane, BorderLayout.CENTER);
         logoutButton.addActionListener(new ActionListener() {

@@ -107,6 +107,15 @@ public class SalesReportPanel extends JPanel {
     }
 
     // ======== CONSTRUCTOR ====================
+    public void refresh() {
+        try {
+            LocalDate date = Validator.parseDate("Date", dateTextField.getText());
+            renderInvoiceTableForSelectedDate(date);
+        } catch (IllegalArgumentException ex) {
+            Dialogs.error(this, ex.getMessage());
+        }
+    }
+
     public SalesReportPanel(ReportService reportService) {
         this.reportService = reportService;
         setLayout(new BorderLayout());

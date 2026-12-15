@@ -2,6 +2,7 @@ package pharmacy.service;
 
 import pharmacy.model.Medicine;
 import pharmacy.model.User;
+import pharmacy.storage.DataFileException;
 import pharmacy.storage.FileManager;
 
 import java.util.ArrayList;
@@ -57,7 +58,12 @@ public class MedicineService {
             throw new IllegalArgumentException("Medicine code already exists: " + medicine.getCode());
         }
         medicines.add(medicine);
-        saveToFile();
+        try {
+            saveToFile();
+        } catch (DataFileException e) {
+            medicines.remove(medicine);   // keep memory matching the file
+            throw e;
+        }
     }
 
     // ---------------- update ----------------
@@ -71,12 +77,28 @@ public class MedicineService {
         if (old == null) {
             throw new IllegalArgumentException("Medicine not found: " + updated.getCode());
         }
+        // snapshot so the object can be restored if saving fails
+        String oldName = old.getName();
+        double oldPrice = old.getPrice();
+        String oldCategory = old.getCategory();
+        int oldQuantity = old.getQuantity();
+        java.time.LocalDate oldExpiry = old.getExpiryDate();
+
         old.setName(updated.getName());
         old.setPrice(updated.getPrice());
         old.setCategory(updated.getCategory());
         old.setQuantity(updated.getQuantity());
         old.setExpiryDate(updated.getExpiryDate());
-        saveToFile();
+        try {
+            saveToFile();
+        } catch (DataFileException e) {
+            old.setName(oldName);
+            old.setPrice(oldPrice);
+            old.setCategory(oldCategory);
+            old.setQuantity(oldQuantity);
+            old.setExpiryDate(oldExpiry);
+            throw e;
+        }
     }
 
     // ---------------- delete ----------------
@@ -86,8 +108,14 @@ public class MedicineService {
         if (medicine == null) {
             throw new IllegalArgumentException("Medicine not found: " + code);
         }
+        int index = medicines.indexOf(medicine);
         medicines.remove(medicine);
-        saveToFile();
+        try {
+            saveToFile();
+        } catch (DataFileException e) {
+            medicines.add(index, medicine);
+            throw e;
+        }
     }
 
     // ---------------- list ----------------
@@ -157,8 +185,14 @@ public class MedicineService {
         if (qty > medicine.getQuantity()) {
             throw new IllegalArgumentException("Not enough stock. Available: " + medicine.getQuantity());
         }
-        medicine.setQuantity(medicine.getQuantity() - qty);
-        saveToFile();
+        int oldQty = medicine.getQuantity();
+        medicine.setQuantity(oldQty - qty);
+        try {
+            saveToFile();
+        } catch (DataFileException e) {
+            medicine.setQuantity(oldQty);
+            throw e;
+        }
     }
 
     // ---------------- increaseStock ----------------
@@ -170,8 +204,14 @@ public class MedicineService {
         if (medicine == null) {
             throw new IllegalArgumentException("Medicine not found: " + code);
         }
-        medicine.setQuantity(medicine.getQuantity() + qty);
-        saveToFile();
+        int oldQty = medicine.getQuantity();
+        medicine.setQuantity(oldQty + qty);
+        try {
+            saveToFile();
+        } catch (DataFileException e) {
+            medicine.setQuantity(oldQty);
+            throw e;
+        }
     }
 
     // ================ file helpers ================

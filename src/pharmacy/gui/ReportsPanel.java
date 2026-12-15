@@ -14,6 +14,8 @@ import pharmacy.service.MedicineService;
 public class ReportsPanel extends JPanel {
     private final AuthService authService;
     private final JTabbedPane jTabbedPane = new JTabbedPane();
+    private final SalesReportPanel salesReportPanel;
+    private final InventoryReportPanel inventoryReportPanel;
 
     public ReportsPanel(AuthService authService) {
         this(authService, buildReportService(authService));
@@ -32,8 +34,24 @@ public class ReportsPanel extends JPanel {
         setLayout(new BorderLayout());
         add(jTabbedPane, BorderLayout.CENTER);
 
-        jTabbedPane.addTab("Sales", new SalesReportPanel(reportService));
-        jTabbedPane.addTab("Inventory", new InventoryReportPanel(reportService));
+        salesReportPanel = new SalesReportPanel(reportService);
+        inventoryReportPanel = new InventoryReportPanel(reportService);
+        jTabbedPane.addTab("Sales", salesReportPanel);
+        jTabbedPane.addTab("Inventory", inventoryReportPanel);
+
+        jTabbedPane.addChangeListener(e -> {
+            Component selected = jTabbedPane.getSelectedComponent();
+            if (selected == inventoryReportPanel) {
+                inventoryReportPanel.refresh();
+            } else if (selected == salesReportPanel) {
+                salesReportPanel.refresh();
+            }
+        });
+    }
+
+    public void refresh() {
+        salesReportPanel.refresh();
+        inventoryReportPanel.refresh();
     }
 
     public static void main(String[] args) {

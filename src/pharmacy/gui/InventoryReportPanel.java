@@ -7,6 +7,8 @@ import pharmacy.model.InventoryReport;
 import pharmacy.service.ReportService;
 
 public class InventoryReportPanel extends JPanel {
+    private final ReportService reportService;
+
     // CONSTANTS
 
     // TOP PANELS
@@ -120,7 +122,12 @@ public class InventoryReportPanel extends JPanel {
     }
 
 
+    public void refresh() {
+        renderInventoryTable(reportService);
+    }
+
     public InventoryReportPanel(ReportService reportService) {
+        this.reportService = reportService;
         this.setLayout(new BorderLayout());
         this.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -188,13 +195,13 @@ public class InventoryReportPanel extends JPanel {
 
 
 
-        java.awt.event.ActionListener refresh = e -> renderInventoryTable(reportService);
+        java.awt.event.ActionListener refresh = e -> this.refresh();
         allFilterRadioButton.addActionListener(refresh);
         lowStockFilterRadioButton.addActionListener(refresh);
         expiredFilterRadioButton.addActionListener(refresh);
         nearExpiryFilterRadioButton.addActionListener(refresh);
 
-        renderInventoryTable(reportService);
+        this.refresh();
 
 
 

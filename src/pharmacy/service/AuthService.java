@@ -25,7 +25,10 @@ public class AuthService {
 
         for (String[] row : rows) {
             if (row.length >= 6 && row[4].equals(username) && row[5].equals(password)) {
-                currentUser = this.toUser(row); // function to turn the array into a user _ is below.
+                User candidate = this.toUser(row); // function to turn the array into a user _ is below.
+                if (candidate != null) {
+                    currentUser = candidate;
+                }
                 break;
             }
         }
@@ -33,17 +36,27 @@ public class AuthService {
     }
 
     private User toUser(String[] row) {
-        if (row[0].equals("Admin")) {
-            return new Admin(Integer.parseInt(row[1]), row[2], row[3], row[4], row[5]);
-        } else if (row[0].equals("Pharmacist")) {
-            return new Pharmacist(Integer.parseInt(row[1]), row[2], row[3], row[4], row[5]); // ID from "1" to 1. Other Objects remain the same.
-        } else if (row[0].equals("Employee")) {
-            return new Employee(Integer.parseInt(row[1]), row[2], row[3], row[4], row[5]);
+        try {
+            if (row[0].equals("Admin")) {
+                return new Admin(Integer.parseInt(row[1].trim()), row[2], row[3], row[4], row[5]);
+            } else if (row[0].equals("Pharmacist")) {
+                return new Pharmacist(Integer.parseInt(row[1].trim()), row[2], row[3], row[4], row[5]); // ID from "1" to 1. Other Objects remain the same.
+            } else if (row[0].equals("Employee")) {
+                return new Employee(Integer.parseInt(row[1].trim()), row[2], row[3], row[4], row[5]);
+            }
+        } catch (NumberFormatException e) {
+            return null; // malformed row is ignored instead of crashing login
         }
         return null; // If user type == null, then type not recognized.
     }
 
     public User getCurrentUser() { return currentUser; }
+    // Keeps the logged-in session in sync when the current user's own account is updated.
+    void refreshCurrentUser(User updated) {
+        if (currentUser != null && updated != null && currentUser.getId() == updated.getId()) {
+            currentUser = updated;
+        }
+    }
     public void logout() { currentUser = null; }
     public boolean isLoggedIn() { return currentUser != null; }
 

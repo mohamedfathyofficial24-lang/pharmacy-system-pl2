@@ -105,6 +105,8 @@ public class UserService {
         List<User> backup = new ArrayList<>(users);
         users.set(users.indexOf(old), updated);
         saveOrRollback(backup);
+        // if the admin edited their own account, the current session must use the new role/details
+        authService.refreshCurrentUser(updated);
     }
 
     /** Deletes a user. Refuses to delete the logged-in user or the last admin (deleting the logged-in user may create runtime and saved data mismatch which is nasty and i already discussed deleting all admins above). */

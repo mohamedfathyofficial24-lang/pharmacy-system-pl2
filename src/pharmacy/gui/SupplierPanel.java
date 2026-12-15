@@ -416,6 +416,17 @@ public class SupplierPanel extends JPanel {
         */
     }
 
+    /** Reloads the medicine dropdown (and the selected supplier's medicine list) after medicines changed. */
+    public void refresh() {
+        renderMedicineComboBox();
+        Supplier s = getSelectedSupplier();
+        if (s != null) {
+            renderMedicineList(s);
+        } else {
+            medicineListModel.clear();
+        }
+    }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("SupplierPanel");
