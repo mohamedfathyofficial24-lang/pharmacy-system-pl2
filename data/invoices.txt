@@ -1,0 +1,4 @@
+1|2026-12-14T09:15:00|pharm|1001~Paracetamol 500mg~2~25.5;1004~Cough Syrup~1~40.0
+2|2026-12-14T13:40:00|sara|1003~Amoxicillin 500mg~1~55.0
+3|2026-12-15T10:05:00|pharm|1005~Vitamin C 1000mg~2~60.0;1002~Ibuprofen 400mg~1~32.0
+4|2026-12-15T11:20:00|sara|1010~Metformin 500mg~3~35.0

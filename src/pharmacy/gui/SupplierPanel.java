@@ -1,6 +1,7 @@
 package pharmacy.gui;
 
 import pharmacy.model.Medicine;
+import pharmacy.model.User;
 import pharmacy.service.AuthService;
 import pharmacy.service.SupplierService;
 import pharmacy.service.MedicineService;
@@ -166,9 +167,18 @@ public class SupplierPanel extends JPanel {
 
     // =========== CONSTRUCTOR ==============
     public SupplierPanel(AuthService authService) {
+        this(authService, new MedicineService(authService));
+    }
+
+    public SupplierPanel(AuthService authService, MedicineService medicineService) {
+        this(authService, new SupplierService(authService, medicineService), medicineService);
+    }
+
+    // MainFrame passes the shared services so every panel sees the same lists
+    public SupplierPanel(AuthService authService, SupplierService supplierService, MedicineService medicineService) {
         this.authService = authService;
-        this.supplierService = new SupplierService(authService);
-        this.medicineService = new MedicineService();
+        this.supplierService = supplierService;
+        this.medicineService = medicineService;
 
         fillFormSelectedSupplier();
         renderSupplierTable();
@@ -252,13 +262,17 @@ public class SupplierPanel extends JPanel {
         //============================================================
         // ADD SUPPLIER
         addButton.addActionListener(e -> {
-            supplierService.addSupplier(
-                    nameTextField.getText(),
-                    companyTextField.getText(),
-                    phoneTextField.getText()
-            );
-            renderSupplierTable();
-            clearSupplierForm();
+            try {
+                supplierService.addSupplier(
+                        nameTextField.getText(),
+                        companyTextField.getText(),
+                        phoneTextField.getText()
+                );
+                renderSupplierTable();
+                clearSupplierForm();
+            } catch (IllegalArgumentException | SecurityException ex) {
+                Dialogs.error(this, ex.getMessage());
+            }
         });
 
         // UPDATE SUPPLIER
@@ -269,14 +283,18 @@ public class SupplierPanel extends JPanel {
                 return;
             }
 
-            supplierService.updateSupplier(
-                    s.getId(),
-                    nameTextField.getText(),
-                    companyTextField.getText(),
-                    phoneTextField.getText()
-            );
-            renderSupplierTable();
-            clearSupplierForm();
+            try {
+                supplierService.updateSupplier(
+                        s.getId(),
+                        nameTextField.getText(),
+                        companyTextField.getText(),
+                        phoneTextField.getText()
+                );
+                renderSupplierTable();
+                clearSupplierForm();
+            } catch (IllegalArgumentException | SecurityException ex) {
+                Dialogs.error(this, ex.getMessage());
+            }
         });
 
         // DELETE SUPPLIER
@@ -287,8 +305,12 @@ public class SupplierPanel extends JPanel {
                 JOptionPane.showMessageDialog(this, "Select a supplier first.");
                 return;
             }
-            supplierService.deleteSupplier(s.getId());
-            renderSupplierTable();
+            try {
+                supplierService.deleteSupplier(s.getId());
+                renderSupplierTable();
+            } catch (SecurityException ex) {
+                Dialogs.error(this, ex.getMessage());
+            }
         });
 
         // CLEAR SUPPLIER FORM
@@ -339,7 +361,7 @@ public class SupplierPanel extends JPanel {
                 if (medicineToAdd == null) return;
                 supplierService.assignMedicine(s.getId(), medicineToAdd.getCode());
                 renderMedicineList(s);
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | SecurityException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
         });
@@ -359,7 +381,7 @@ public class SupplierPanel extends JPanel {
             try {
                 supplierService.removeMedicine(s.getId(), selectedMedicine.getCode());
                 renderMedicineList(s);
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | SecurityException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
         });
@@ -372,6 +394,14 @@ public class SupplierPanel extends JPanel {
         rightBottom.add(medicineButtons, BorderLayout.SOUTH);
 
 
+
+        // the tab is only shown with MANAGE_SUPPLIERS, but the buttons are switched off too (the service enforces it anyway)
+        boolean canManage = authService.hasPermission(User.MANAGE_SUPPLIERS);
+        addButton.setEnabled(canManage);
+        updateButton.setEnabled(canManage);
+        deleteButton.setEnabled(canManage);
+        addMedicineButton.setEnabled(canManage);
+        removeMedicineButton.setEnabled(canManage);
 
         // --- temporary colors ---
         /*

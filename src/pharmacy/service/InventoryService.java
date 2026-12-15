@@ -7,6 +7,7 @@ import java.util.List;
 import pharmacy.model.Medicine;
 import pharmacy.model.Restock;
 import pharmacy.model.Supplier;
+import pharmacy.model.User;
 import pharmacy.storage.FileManager;
 
 public class InventoryService {
@@ -30,6 +31,7 @@ public class InventoryService {
     }
     // checks if the medicine exists, if the supplier exists, if the supplier supplies the medicine, and if the quantity is greater than zero
     public void restock(String medicinecode, int supplierId, int qty){
+        authService.requirePermission(User.MANAGE_INVENTORY);
         Medicine medicine = medicineService.findByCode(medicinecode);
         if (medicine == null) {
             throw new IllegalArgumentException("Medicine not found: " + medicinecode);
@@ -60,8 +62,8 @@ public class InventoryService {
                 restock.getDate().toString()
             });
         } catch (Exception e) {
-            medicine.setQuantity(oldQty);
-            medicineService.update(medicine);
+            // undo through reduceStock: update() needs MANAGE_MEDICINES, which an Employee does not have
+            medicineService.reduceStock(medicinecode, qty);
             throw new RuntimeException("Failed to save restock record. Stock has been reverted.", e);
         }
 

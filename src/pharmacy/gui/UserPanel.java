@@ -73,6 +73,13 @@ public class UserPanel extends JPanel {
         add(buildBottomPanel(), BorderLayout.SOUTH);
 
         connectEvents();
+
+        // the tab is only shown with MANAGE_USERS, but the buttons are switched off too (the service enforces it anyway)
+        boolean canManage = authService.hasPermission(User.MANAGE_USERS);
+        addButton.setEnabled(canManage);
+        updateButton.setEnabled(canManage);
+        deleteButton.setEnabled(canManage);
+
         refreshTable();
     }
 
@@ -186,7 +193,7 @@ public class UserPanel extends JPanel {
             userService.add(user);
             clearForm();
             refreshTable();
-        } catch (IllegalArgumentException | DataFileException ex) {
+        } catch (IllegalArgumentException | DataFileException | SecurityException ex) {
             showError(ex.getMessage()); //catch either exception and throw
         }
     }
@@ -201,7 +208,7 @@ public class UserPanel extends JPanel {
             userService.update(id, nameField.getText(), phoneField.getText(), usernameField.getText(), new String(passwordField.getPassword()), (String) roleBox.getSelectedItem());
             clearForm();
             refreshTable();
-        } catch (IllegalArgumentException | DataFileException ex) {
+        } catch (IllegalArgumentException | DataFileException | SecurityException ex) {
             showError(ex.getMessage());
         }
     }
@@ -221,7 +228,7 @@ public class UserPanel extends JPanel {
             userService.delete(id, authService.getCurrentUser());
             clearForm();
             refreshTable();
-        } catch (IllegalArgumentException | DataFileException ex) {
+        } catch (IllegalArgumentException | DataFileException | SecurityException ex) {
             showError(ex.getMessage());
         }
     }
@@ -231,7 +238,13 @@ public class UserPanel extends JPanel {
     /** reloads the table with the users that match the search box. */
     private void refreshTable() {
         tableModel.setRowCount(0);
-        List<User> users = userService.search(searchField.getText());
+        List<User> users;
+        try {
+            users = userService.search(searchField.getText());
+        } catch (SecurityException ex) {
+            showError(ex.getMessage());
+            return;
+        }
         for (User u : users) {
             tableModel.addRow(new Object[] {u.getId(), u.getName(), u.getUsername(),
                     u.getPhone(), u.getRole()});

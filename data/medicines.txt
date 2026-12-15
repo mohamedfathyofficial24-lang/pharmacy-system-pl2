@@ -1,0 +1,13 @@
+123123|panadol|10000.0|Flue or something|50|2222-12-24
+1001|Paracetamol 500mg|25.5|Painkiller|120|2028-06-30
+1002|Ibuprofen 400mg|32.0|Painkiller|80|2027-09-15
+1003|Amoxicillin 500mg|55.0|Antibiotic|45|2027-03-20
+1004|Cough Syrup|40.0|Cold & Flu|8|2027-08-10
+1005|Vitamin C 1000mg|60.0|Vitamins|60|2027-01-05
+1006|Aspirin 100mg|18.0|Painkiller|30|2026-11-30
+1007|Omeprazole 20mg|75.0|Digestive|25|2027-05-12
+1008|Cetirizine 10mg|22.0|Allergy|5|2028-02-01
+1009|Insulin Glargine|220.0|Diabetes|15|2026-12-28
+1010|Metformin 500mg|35.0|Diabetes|90|2027-11-30
+1011|Eye Drops|28.5|Eye Care|9|2027-04-18
+1012|Antiseptic Cream|15.0|First Aid|0|2028-01-10

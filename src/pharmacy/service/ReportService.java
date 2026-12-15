@@ -4,6 +4,7 @@ import pharmacy.model.DailySalesReport;
 import pharmacy.model.Invoice;
 import pharmacy.model.InventoryReport;
 import pharmacy.model.Medicine;
+import pharmacy.model.User;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public class ReportService {
     // All invoices made on the given day, oldest to newest.
     //a day with no sales gives 0 transactions, 0.0 revenue and an empty list no nulls.
     public DailySalesReport getDailySales(LocalDate date) {
+        authService.requirePermission(User.VIEW_REPORTS);
         if (date == null) {
             throw new IllegalArgumentException("Date cannot be null");
         }
@@ -54,6 +56,7 @@ public class ReportService {
     // transaction details
     //returns The full invoice (with its items) or an error message if there is none.
     public Invoice getTransactionDetails(int invoiceId) {
+        authService.requirePermission(User.VIEW_REPORTS);
         for (Invoice invoice : salesService.getAllInvoices()) {
             if (invoice.getId() == invoiceId) {
                 return invoice;
@@ -67,6 +70,7 @@ public class ReportService {
     // The counts and the status come from InventoryService's own lists,
     // so they cannot disagree with the Inventory module.
     public InventoryReport getInventoryReport() {
+        authService.requirePermission(User.VIEW_REPORTS);
         Set<String> expired = codesOf(inventoryService.getExpired());
         Set<String> nearExpiry = codesOf(inventoryService.getNearExpiry(InventoryService.NEAR_EXPIRY_DAYS));
         Set<String> lowStock = codesOf(inventoryService.getLowStock(InventoryService.LOW_STOCK_THRESHOLD));

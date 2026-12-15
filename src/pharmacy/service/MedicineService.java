@@ -1,6 +1,7 @@
 package pharmacy.service;
 
 import pharmacy.model.Medicine;
+import pharmacy.model.User;
 import pharmacy.storage.FileManager;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ public class MedicineService {
     private static final String FILE_NAME = "medicines.txt";
 
     private FileManager fileManager;
+    private AuthService authService; // may be null (then no permission check, used by tests only)
     private List<Medicine> medicines;
 
     // Constructor: load all medicines from the file when the service is created
@@ -21,8 +23,26 @@ public class MedicineService {
         loadFromFile();
     }
 
+    // Same, but add / update / delete are checked against the logged-in user (R3-T6)
+    public MedicineService(AuthService authService) {
+        this();
+        this.authService = authService;
+    }
+
+    // Reloads the list from the file. Needed after SalesService changes the stock directly in the file.
+    public void reload() {
+        loadFromFile();
+    }
+
+    private void require(String permission) {
+        if (authService != null) {
+            authService.requirePermission(permission);
+        }
+    }
+
     // ---------------- add ----------------
     public void add(Medicine medicine) {
+        require(User.MANAGE_MEDICINES);
         if (medicine == null) {
             throw new IllegalArgumentException("Medicine cannot be null");
         }
@@ -43,6 +63,7 @@ public class MedicineService {
     // ---------------- update ----------------
     // We find the medicine by its code, then change everything EXCEPT the code
     public void update(Medicine updated) {
+        require(User.MANAGE_MEDICINES);
         if (updated == null) {
             throw new IllegalArgumentException("Medicine cannot be null");
         }
@@ -60,6 +81,7 @@ public class MedicineService {
 
     // ---------------- delete ----------------
     public void delete(String code) {
+        require(User.MANAGE_MEDICINES);
         Medicine medicine = findByCode(code);
         if (medicine == null) {
             throw new IllegalArgumentException("Medicine not found: " + code);

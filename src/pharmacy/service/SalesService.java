@@ -18,9 +18,11 @@ public class SalesService {
     private static final String INVOICES_FILE = "invoices.txt";
 
     private final FileManager fileManager;
+    private final AuthService authService;
 
     // ------------- constructors
-    public SalesService(FileManager fileManager) {
+    public SalesService(AuthService authService, FileManager fileManager) {
+        this.authService = authService;
         this.fileManager = fileManager;
     }
 
@@ -38,6 +40,7 @@ public class SalesService {
 
     // create a new invoice with the next highest ID in the invoice.txt file
     public Invoice startSale(User pharmacist) {
+        authService.requirePermission(User.MAKE_SALE);
         // check if this pharmacist exists
         if (pharmacist == null) {
             throw new IllegalArgumentException("Pharmacist cannot be null");
@@ -59,6 +62,7 @@ public class SalesService {
 
     // adds an item to the new invoice
     public void addItem(Invoice invoice, String code, int qty) {
+        authService.requirePermission(User.MAKE_SALE);
         // check if the entered qty is <= 0
         if (qty <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
@@ -90,6 +94,7 @@ public class SalesService {
 
     // removes an item from the invoice
     public void removeItem(Invoice invoice, String code) {
+        authService.requirePermission(User.MAKE_SALE);
         if (invoice == null) {
             throw new IllegalArgumentException("Invoice cannot be null");
         }
@@ -104,6 +109,7 @@ public class SalesService {
 
     // complete a sale by validating it and saving it to the storage file
     public void completeSale(Invoice invoice) {
+        authService.requirePermission(User.MAKE_SALE);
         if (invoice == null) {
             throw new IllegalArgumentException("Invoice cannot be null");
         }
@@ -171,7 +177,7 @@ public class SalesService {
     private void saveAllMedicines(List<Medicine> medicines) {
         List<String[]> rows = new ArrayList<>();
         for (Medicine m : medicines) {
-            rows.add(new String[]{m.toRow()}); // changed
+            rows.add(m.toRow().split("\\|", -1)); // one column per field (FileManager would turn '|' into spaces)
         }
         fileManager.write(MEDICINES_FILE, rows);
     }

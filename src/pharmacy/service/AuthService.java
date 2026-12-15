@@ -3,6 +3,7 @@ package pharmacy.service;
 // MERGE NOTE: took the version from main as-is (our branch only had "// TODO").
 
 import pharmacy.model.Admin;
+import pharmacy.model.Employee;
 import pharmacy.model.Pharmacist;
 import pharmacy.model.User;
 import pharmacy.storage.FileManager;
@@ -36,6 +37,8 @@ public class AuthService {
             return new Admin(Integer.parseInt(row[1]), row[2], row[3], row[4], row[5]);
         } else if (row[0].equals("Pharmacist")) {
             return new Pharmacist(Integer.parseInt(row[1]), row[2], row[3], row[4], row[5]); // ID from "1" to 1. Other Objects remain the same.
+        } else if (row[0].equals("Employee")) {
+            return new Employee(Integer.parseInt(row[1]), row[2], row[3], row[4], row[5]);
         }
         return null; // If user type == null, then type not recognized.
     }
@@ -46,5 +49,16 @@ public class AuthService {
 
     public boolean hasPermission(String permission) {
         return isLoggedIn() && currentUser.hasPermission(permission);
+    }
+
+    // Enforces a permission inside the services (hiding a tab is not enough).
+    // Throws SecurityException if nobody is logged in or the user lacks the permission.
+    public void requirePermission(String permission) {
+        if (!isLoggedIn()) {
+            throw new SecurityException("You must log in first.");
+        }
+        if (!currentUser.hasPermission(permission)) {
+            throw new SecurityException("You are not allowed to do this.");
+        }
     }
 }

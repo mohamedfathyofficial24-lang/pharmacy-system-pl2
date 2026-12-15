@@ -55,6 +55,7 @@ public class UserService {
 
     /** adds a new user. The id is set here (highest id + 1 always incremental non-repeating the easy lazy way). */
     public void add(User user) {
+        authService.requirePermission(User.MANAGE_USERS);
         if (user == null) {
             throw new IllegalArgumentException("User is required.");
         }
@@ -79,6 +80,7 @@ public class UserService {
      */
     public void update(int id, String name, String phone, String username,
                        String password, String role) {
+        authService.requirePermission(User.MANAGE_USERS);
         User old = findById(id);
         if (old == null) {
             throw new IllegalArgumentException("User not found.");
@@ -107,6 +109,7 @@ public class UserService {
 
     /** Deletes a user. Refuses to delete the logged-in user or the last admin (deleting the logged-in user may create runtime and saved data mismatch which is nasty and i already discussed deleting all admins above). */
     public void delete(int id, User currentUser) {
+        authService.requirePermission(User.MANAGE_USERS);
         User target = findById(id);
         if (target == null) {
             throw new IllegalArgumentException("User not found.");
@@ -125,11 +128,13 @@ public class UserService {
 
     /** Returns a copy of the list of all users yup just that it is two lines what did ya expect. */
     public List<User> list() {
+        authService.requirePermission(User.MANAGE_USERS);
         return new ArrayList<>(users);
     }
 
     /** returns the user with this id, or null if there is none matching it. */
     public User findById(int id) {
+        authService.requirePermission(User.MANAGE_USERS);
         for (User u : users) {
             if (u.getId() == id) {
                 return u;
@@ -140,6 +145,7 @@ public class UserService {
 
     /** partial, case-insensitive search on name or username. An empty keyword returns everyone. */
     public List<User> search(String keyword) {
+        authService.requirePermission(User.MANAGE_USERS);
         String k = keyword == null ? "" : keyword.trim().toLowerCase(); //this is weird i know but let me explain and it will take a minute so bear with me here
         //what this does is it sets "k" to the given parameter then sees if k == null or not if it doesn't then it calls trim() which removes spaces then makes it all toLowerCase hope you understood it is a mess but a beautiful creation of mine
 

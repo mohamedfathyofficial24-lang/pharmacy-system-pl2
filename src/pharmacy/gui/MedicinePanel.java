@@ -21,6 +21,8 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import pharmacy.model.Medicine;
+import pharmacy.model.User;
+import pharmacy.util.Validator;
 import pharmacy.service.AuthService;
 import pharmacy.service.MedicineService;
 
@@ -58,9 +60,17 @@ public class MedicinePanel extends JPanel {
     private final JButton clearButton = new JButton("Clear");
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private final MedicineService medicineService = new MedicineService();
+    private final MedicineService medicineService;
+    private final AuthService authService;
 
     public MedicinePanel(AuthService authService) {
+        this(authService, new MedicineService(authService));
+    }
+
+    // MainFrame passes the shared MedicineService so every panel sees the same list
+    public MedicinePanel(AuthService authService, MedicineService medicineService) {
+        this.authService = authService;
+        this.medicineService = medicineService;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
@@ -74,6 +84,12 @@ public class MedicinePanel extends JPanel {
         initRightFormPanel();
         initBottomButtonPanel();
         initListeners();
+
+        // the tab is only shown with MANAGE_MEDICINES, but the buttons are switched off too (the service enforces it anyway)
+        boolean canManage = authService.hasPermission(User.MANAGE_MEDICINES);
+        addButton.setEnabled(canManage);
+        editButton.setEnabled(canManage);
+        deleteButton.setEnabled(canManage);
 
         refresh();
     }
@@ -252,36 +268,17 @@ public class MedicinePanel extends JPanel {
 
     private Medicine readMedicineFromForm() {
         String code = codeField.getText().trim();
+        Validator.requireText("Code", code);
+        if (code.contains(",")) {
+            throw new IllegalArgumentException("Code cannot contain a comma.");   // commas separate codes in suppliers.txt
+        }
         String name = nameField.getText().trim();
+        Validator.requireText("Name", name);
         String category = categoryField.getText().trim();
-        String priceStr = priceField.getText().trim();
-        String qtyStr = quantityField.getText().trim();
-        String expiryStr = expiryField.getText().trim();
-
-        if (code.isEmpty() || name.isEmpty() || category.isEmpty() || priceStr.isEmpty() || qtyStr.isEmpty() || expiryStr.isEmpty()) {
-            throw new IllegalArgumentException("All fields must be filled.");
-        }
-
-        double price;
-        int quantity;
-        LocalDate expiryDate;
-
-        try {
-            price = Double.parseDouble(priceStr);
-            quantity = Integer.parseInt(qtyStr);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Price and Quantity must be valid numbers.");
-        }
-
-        if (price < 0 || quantity < 0) {
-            throw new IllegalArgumentException("Price and Quantity cannot be negative.");
-        }
-
-        try {
-            expiryDate = LocalDate.parse(expiryStr, DATE_FMT);
-        } catch (DateTimeParseException ex) {
-            throw new IllegalArgumentException("Expiry date must be in format yyyy-MM-dd.");
-        }
+        Validator.requireText("Category", category);
+        double price = Validator.parsePositiveDouble("Price", priceField.getText());
+        int quantity = Validator.parseNonNegativeInt("Quantity", quantityField.getText());
+        LocalDate expiryDate = Validator.parseDate("Expiry date", expiryField.getText());
 
         Medicine med = new Medicine();
         med.setCode(code);

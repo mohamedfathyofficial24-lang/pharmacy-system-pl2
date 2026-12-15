@@ -5,12 +5,14 @@ import pharmacy.storage.FileManager;
 import java.util.List;
 import java.util.ArrayList;
 import pharmacy.model.Medicine;
+import pharmacy.model.User;
 import pharmacy.service.MedicineService;
 
 public class SupplierService {
     private static final String SUPPLIERS_FILE = "suppliers.txt";
     private final FileManager fileManager = new FileManager();
-    private final MedicineService medicineService = new MedicineService();
+    private final MedicineService medicineService;
+    private final AuthService authService;
     private final List<Supplier> suppliers = new ArrayList<>();
 
     public List<Supplier> getAll() {
@@ -44,7 +46,28 @@ public class SupplierService {
     }
 
     public SupplierService(AuthService authService){
+        this(authService, new MedicineService());
+    }
+
+    // Shares the MedicineService with the rest of the app so everybody sees the same medicines.
+    public SupplierService(AuthService authService, MedicineService medicineService){
+        this.authService = authService;
+        this.medicineService = medicineService;
         load();
+    }
+
+    // every supplier that supplies this medicine (open to all roles: restocking needs it)
+    public List<Supplier> getSuppliersFor(String medicineCode) {
+        List<Supplier> result = new ArrayList<>();
+        if (medicineCode == null) {
+            return result;
+        }
+        for (Supplier s : suppliers) {
+            if (s.supplies(medicineCode)) {
+                result.add(s);
+            }
+        }
+        return result;
     }
 
     private void save() { // Save suppliers from memory to SUPPLIERS_FILE.
@@ -56,6 +79,7 @@ public class SupplierService {
     }
 
     public void addSupplier(String name, String company, String phone){
+        authService.requirePermission(User.MANAGE_SUPPLIERS);
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required.");
         }
@@ -65,9 +89,17 @@ public class SupplierService {
     }
 
     public void updateSupplier(int id, String name, String company, String phone) {
+        authService.requirePermission(User.MANAGE_SUPPLIERS);
         Supplier s = findById(id);
         if (s == null) {
             throw new IllegalArgumentException("No supplier with id " + id);
+        }
+        // check everything first so a bad value never leaves the supplier half-updated
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name is required.");
+        }
+        if (company == null || company.isBlank()) {
+            throw new IllegalArgumentException("Company is required.");
         }
         s.setName(name);
         s.setCompany(company);
@@ -76,6 +108,7 @@ public class SupplierService {
     }
 
     public void deleteSupplier(int id) {
+        authService.requirePermission(User.MANAGE_SUPPLIERS);
         for (Supplier s : suppliers) {
             if (s.getId() == id) {
                 suppliers.remove(s);
@@ -87,6 +120,7 @@ public class SupplierService {
 
 
     public void assignMedicine(int supplierId, String code){
+        authService.requirePermission(User.MANAGE_SUPPLIERS);
         Supplier s = findById(supplierId);
         Medicine m = medicineService.findByCode(code);
         if (s == null) {
@@ -105,6 +139,7 @@ public class SupplierService {
     }
 
     public void removeMedicine(int supplierId, String code) {
+        authService.requirePermission(User.MANAGE_SUPPLIERS);
         Supplier s = findById(supplierId);
         if (s == null) {
             throw new IllegalArgumentException("Supplier " + supplierId + " does not exist.");

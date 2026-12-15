@@ -7,6 +7,7 @@ import pharmacy.service.AuthService;
 import pharmacy.service.InventoryService;
 import pharmacy.service.ReportService;
 import pharmacy.service.SalesService;
+import pharmacy.service.SupplierService;
 import pharmacy.storage.FileManager;
 import pharmacy.service.MedicineService;
 
@@ -15,7 +16,15 @@ public class ReportsPanel extends JPanel {
     private final JTabbedPane jTabbedPane = new JTabbedPane();
 
     public ReportsPanel(AuthService authService) {
-        this(authService, new ReportService(authService, new SalesService(new FileManager()), new MedicineService(), new InventoryService()));
+        this(authService, buildReportService(authService));
+    }
+
+    // wires the services the report needs (used when the panel is created without a ReportService)
+    private static ReportService buildReportService(AuthService authService) {
+        MedicineService medicineService = new MedicineService(authService);
+        SupplierService supplierService = new SupplierService(authService, medicineService);
+        return new ReportService(authService, new SalesService(authService, new FileManager()),
+                medicineService, new InventoryService(authService, medicineService, supplierService));
     }
 
     public ReportsPanel(AuthService authService, ReportService reportService) {

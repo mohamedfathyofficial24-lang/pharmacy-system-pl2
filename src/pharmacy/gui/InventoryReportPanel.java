@@ -91,7 +91,13 @@ public class InventoryReportPanel extends JPanel {
 
     void renderInventoryTable(ReportService reportService){
         inventoryModel.setRowCount(0);
-        InventoryReport report = reportService.getInventoryReport();
+        InventoryReport report;
+        try {
+            report = reportService.getInventoryReport();
+        } catch (SecurityException ex) {
+            Dialogs.notAllowed(this);
+            return;
+        }
 
         for (InventoryReport.Row row : report.getRows()){
             // filter

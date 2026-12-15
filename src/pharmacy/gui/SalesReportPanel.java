@@ -11,6 +11,7 @@ import pharmacy.model.DailySalesReport;
 import pharmacy.model.Invoice;
 import pharmacy.model.InvoiceItem;
 import pharmacy.service.ReportService;
+import pharmacy.util.Validator;
 
 public class SalesReportPanel extends JPanel {
     private final ReportService reportService;
@@ -41,7 +42,13 @@ public class SalesReportPanel extends JPanel {
     //========= METHODS ===============
     void renderInvoiceTableForSelectedDate(LocalDate date) {
         invoiceTableModel.setRowCount(0);
-        DailySalesReport report = reportService.getDailySales(date);
+        DailySalesReport report;
+        try {
+            report = reportService.getDailySales(date);
+        } catch (SecurityException ex) {
+            Dialogs.notAllowed(this);
+            return;
+        }
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         for (Invoice invoice : report.getInvoices()) {
             invoiceTableModel.addRow(new Object[]{
@@ -60,7 +67,7 @@ public class SalesReportPanel extends JPanel {
         int id = (int) invoiceTableModel.getValueAt(row, 0);
         try {
             return reportService.getTransactionDetails(id);
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException | SecurityException ex) {
             return null;
         }
     }
@@ -92,9 +99,9 @@ public class SalesReportPanel extends JPanel {
         dateTextField.setText(LocalDate.now().toString());
         dateTextField.addActionListener(e -> {
             try {
-                renderInvoiceTableForSelectedDate(LocalDate.parse(dateTextField.getText().trim()));
-            } catch (DateTimeParseException ex) {
-                JOptionPane.showMessageDialog(this, "Use the format yyyy-mm-dd.");
+                renderInvoiceTableForSelectedDate(Validator.parseDate("Date", dateTextField.getText()));
+            } catch (IllegalArgumentException ex) {
+                Dialogs.error(this, ex.getMessage());
             }
         });
     }

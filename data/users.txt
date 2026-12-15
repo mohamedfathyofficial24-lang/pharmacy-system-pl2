@@ -1,2 +1,4 @@
-Admin|1|Default Admin||admin|admin123
+Admin|1|Default Admin|122333|admin|admin123
 Pharmacist|2|Test Pharmacist|0100|pharm|1234
+Employee|3|Test Employee|0101|employee|1234
+Pharmacist|4|Sara Ali|0102|sara|1234

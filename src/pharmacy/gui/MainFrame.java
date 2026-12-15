@@ -9,6 +9,12 @@ import javax.swing.*;
 
 import pharmacy.model.User;
 import pharmacy.service.AuthService;
+import pharmacy.service.InventoryService;
+import pharmacy.service.MedicineService;
+import pharmacy.service.ReportService;
+import pharmacy.service.SalesService;
+import pharmacy.service.SupplierService;
+import pharmacy.storage.FileManager;
 
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -43,24 +49,44 @@ public class MainFrame extends JFrame {
         add(headerPanel, BorderLayout.NORTH);
 
         // Tabs (each one depends on the user's permissions)
+        // One set of services shared by every panel, so they all see the same in-memory lists.
+        MedicineService medicineService = new MedicineService(authService);
+        SupplierService supplierService = new SupplierService(authService, medicineService);
+        SalesService salesService = new SalesService(authService, new FileManager());
+        InventoryService inventoryService = new InventoryService(authService, medicineService, supplierService);
+        ReportService reportService = new ReportService(authService, salesService, medicineService, inventoryService);
+
+        MedicinePanel medicinePanel = null;
+        SalesPanel salesPanel = null;
+
         JTabbedPane tabbedPane = new JTabbedPane();
         if (authService.hasPermission(User.MANAGE_USERS)) {
             tabbedPane.addTab("Users", new UserPanel(authService));
         }
         if (authService.hasPermission(User.MANAGE_MEDICINES)) {
-            tabbedPane.addTab("Medicines", new MedicinePanel(authService));
+            medicinePanel = new MedicinePanel(authService, medicineService);
+            tabbedPane.addTab("Medicines", medicinePanel);
         }
         if (authService.hasPermission(User.MANAGE_SUPPLIERS)) {
-            tabbedPane.addTab("Suppliers", new SupplierPanel(authService));
+            tabbedPane.addTab("Suppliers", new SupplierPanel(authService, supplierService, medicineService));
         }
         if (authService.hasPermission(User.MAKE_SALE)) {
-            tabbedPane.addTab("Sales", new SalesPanel(authService));
+            salesPanel = new SalesPanel(authService, salesService, medicineService);
+            tabbedPane.addTab("Sales", salesPanel);
         }
         if (authService.hasPermission(User.MANAGE_INVENTORY)) {
-            tabbedPane.addTab("Inventory", new InventoryPanel(authService));
+            InventoryPanel inventoryPanel = new InventoryPanel(authService, inventoryService, medicineService, supplierService);
+            // after a restock the Medicines and Sales tabs (if this user has them) must reload
+            if (medicinePanel != null) {
+                inventoryPanel.addRefreshListener(medicinePanel::refresh);
+            }
+            if (salesPanel != null) {
+                inventoryPanel.addRefreshListener(salesPanel::refresh);
+            }
+            tabbedPane.addTab("Inventory", inventoryPanel);
         }
         if (authService.hasPermission(User.VIEW_REPORTS)) {
-            tabbedPane.addTab("Reports", new ReportsPanel(authService));
+            tabbedPane.addTab("Reports", new ReportsPanel(authService, reportService));
         }
 
         add(tabbedPane, BorderLayout.CENTER);
