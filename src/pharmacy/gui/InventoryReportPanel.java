@@ -1,17 +1,13 @@
 package pharmacy.gui;
 
 import java.awt.*;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import pharmacy.service.MedicineService;
-import pharmacy.model.Medicine;
+import pharmacy.model.InventoryReport;
+import pharmacy.service.ReportService;
 
 public class InventoryReportPanel extends JPanel {
     // CONSTANTS
-    private static final int LOW_STOCK_LIMIT = 30;
-    private static final int NEAR_EXPIRY_DAYS = 60;
 
     // TOP PANELS
     JPanel topPanel = new JPanel(new GridLayout(2, 1, 8, 8));
@@ -81,9 +77,9 @@ public class InventoryReportPanel extends JPanel {
             int modelRow = convertRowIndexToModel(row);
             String status = String.valueOf(inventoryModel.getValueAt(modelRow, 4));
 
-            if (status.contains("Expired")) c.setBackground(new Color(255, 150, 150)); // red
-            else if (status.contains("Near Expiry")) c.setBackground(new Color(255, 230, 120)); // yellow
-            else if (status.contains("Low Stock")) c.setBackground(new Color(255, 190, 120)); // orange
+            if (status.equals(InventoryReport.STATUS_EXPIRED)) c.setBackground(new Color(255, 150, 150)); // red
+            else if (status.equals(InventoryReport.STATUS_NEAR_EXPIRY)) c.setBackground(new Color(255, 230, 120)); // yellow
+            else if (status.equals(InventoryReport.STATUS_LOW_STOCK)) c.setBackground(new Color(255, 190, 120)); // orange
             else c.setBackground(Color.WHITE);
             c.setForeground(Color.BLACK);
             return c;
@@ -93,49 +89,32 @@ public class InventoryReportPanel extends JPanel {
 
     // --- METHODS ---
 
-    void renderInventoryTable(MedicineService medicineService){
+    void renderInventoryTable(ReportService reportService){
         inventoryModel.setRowCount(0);
-        int total = 0, low = 0, expired = 0, nearExpiry = 0;
+        InventoryReport report = reportService.getInventoryReport();
 
-        for (Medicine medicine : medicineService.list()){
-            int medicineQuantity = medicine.getQuantity();
-            long daysBeforeExpiration = ChronoUnit.DAYS.between(LocalDate.now(), medicine.getExpiryDate());
-
-            boolean isLow = medicineQuantity < LOW_STOCK_LIMIT;
-            boolean isExpired = daysBeforeExpiration <= 0;
-            boolean isNear = !isExpired && daysBeforeExpiration < NEAR_EXPIRY_DAYS;
-
-            String medicineInventoryStatus = isLow ? "Low Stock" : "OK";
-            if (isExpired) medicineInventoryStatus += " + Expired";
-            else if (isNear) medicineInventoryStatus += " + Near Expiry";
-            else medicineInventoryStatus += " + Good";
-
-            total++;
-            if (isLow) low++;
-            if (isExpired) expired++;
-            if (isNear) nearExpiry++;
-
+        for (InventoryReport.Row row : report.getRows()){
             // filter
-            if (lowStockFilterRadioButton.isSelected() && !isLow) continue;
-            if (expiredFilterRadioButton.isSelected() && !isExpired) continue;
-            if (nearExpiryFilterRadioButton.isSelected() && !isNear) continue;
+            if (lowStockFilterRadioButton.isSelected() && !row.getStatus().equals(InventoryReport.STATUS_LOW_STOCK)) continue;
+            if (expiredFilterRadioButton.isSelected() && !row.getStatus().equals(InventoryReport.STATUS_EXPIRED)) continue;
+            if (nearExpiryFilterRadioButton.isSelected() && !row.getStatus().equals(InventoryReport.STATUS_NEAR_EXPIRY)) continue;
 
             inventoryModel.addRow(new Object[]{
-                    medicine.getCode(),
-                    medicine.getName(),
-                    medicine.getQuantity(),
-                    medicine.getExpiryDate(),
-                    medicineInventoryStatus
+                    row.getCode(),
+                    row.getName(),
+                    row.getQuantity(),
+                    row.getExpiryDate(),
+                    row.getStatus()
             });
         }
-        totalTextField.setText(String.valueOf(total));
-        lowTextField.setText(String.valueOf(low));
-        expiredTextField.setText(String.valueOf(expired));
-        nearExpiredTextField.setText(String.valueOf(nearExpiry));
+        totalTextField.setText(String.valueOf(report.getTotalCount()));
+        lowTextField.setText(String.valueOf(report.getLowStockCount()));
+        expiredTextField.setText(String.valueOf(report.getExpiredCount()));
+        nearExpiredTextField.setText(String.valueOf(report.getNearExpiryCount()));
     }
 
 
-    public InventoryReportPanel(MedicineService medicineService) {
+    public InventoryReportPanel(ReportService reportService) {
         this.setLayout(new BorderLayout());
         this.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -203,13 +182,13 @@ public class InventoryReportPanel extends JPanel {
 
 
 
-        java.awt.event.ActionListener refresh = e -> renderInventoryTable(medicineService);
+        java.awt.event.ActionListener refresh = e -> renderInventoryTable(reportService);
         allFilterRadioButton.addActionListener(refresh);
         lowStockFilterRadioButton.addActionListener(refresh);
         expiredFilterRadioButton.addActionListener(refresh);
         nearExpiryFilterRadioButton.addActionListener(refresh);
 
-        renderInventoryTable(medicineService);
+        renderInventoryTable(reportService);
 
 
 

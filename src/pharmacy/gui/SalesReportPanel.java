@@ -7,12 +7,13 @@ import java.time.format.DateTimeParseException;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
+import pharmacy.model.DailySalesReport;
 import pharmacy.model.Invoice;
 import pharmacy.model.InvoiceItem;
-import pharmacy.service.SalesService;
+import pharmacy.service.ReportService;
 
 public class SalesReportPanel extends JPanel {
-    private final SalesService salesService;
+    private final ReportService reportService;
 
     // --- Top ---
     JLabel dateLabel = new JLabel("DATE (yyyy-mm-dd): ");
@@ -40,18 +41,16 @@ public class SalesReportPanel extends JPanel {
     //========= METHODS ===============
     void renderInvoiceTableForSelectedDate(LocalDate date) {
         invoiceTableModel.setRowCount(0);
-        int count = 0;
+        DailySalesReport report = reportService.getDailySales(date);
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        for (Invoice invoice : salesService.getAllInvoices()) {
-            if (!invoice.getDateTime().toLocalDate().equals(date)) continue;
+        for (Invoice invoice : report.getInvoices()) {
             invoiceTableModel.addRow(new Object[]{
                     invoice.getId(),
                     invoice.getDateTime().format(fmt),
                     invoice.getTotal()
             });
-            count++;
         }
-        numberOfInvoicesTextField.setText(String.valueOf(count));
+        numberOfInvoicesTextField.setText(String.valueOf(report.getTransactionCount()));
         renderReceiptTable();
     }
 
@@ -59,10 +58,11 @@ public class SalesReportPanel extends JPanel {
         int row = invoiceTable.getSelectedRow();
         if (row == -1) return null;
         int id = (int) invoiceTableModel.getValueAt(row, 0);
-        for (Invoice invoice : salesService.getAllInvoices()) {
-            if (invoice.getId() == id) return invoice;
+        try {
+            return reportService.getTransactionDetails(id);
+        } catch (IllegalArgumentException ex) {
+            return null;
         }
-        return null;
     }
 
     void renderReceiptTable() {
@@ -100,8 +100,8 @@ public class SalesReportPanel extends JPanel {
     }
 
     // ======== CONSTRUCTOR ====================
-    public SalesReportPanel(SalesService salesService) {
-        this.salesService = salesService;
+    public SalesReportPanel(ReportService reportService) {
+        this.reportService = reportService;
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
